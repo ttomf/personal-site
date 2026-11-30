@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Tom F. (ttomf) blog</title>
+        <meta
+            name="description"
+            content="Personal blog of Tom F. (ttomf), a software developer."
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Intel+One+Mono&display=swap"
+            rel="stylesheet"
+        />
+        <link href="/style.css" rel="stylesheet" />
+    </head>
+    <body>
+        <aside>
+            <nav>
+                <a href="/blog.html">← Back</a>
+            </nav>
+        </aside>
+        <main>
+            <h1>Unlocking NVIDIA</h1>
+            <small>2026-11-30</small>
+            <p>
+                When you buy a LOQ laptop with RTX 5060, you expect performance
+                and blazing speed. Instead, you are limited by NVIDIA and Lenovo
+                just because you use Linux.
+            </p>
+            <p>
+                This is exactly what happened to me. Here's how I unlocked the
+                (almost) full potential of my GPU just with two commands.
+            </p>
+            <h2>What's the problem</h2>
+            <p>
+                On Windows, vendor bloatware (Lenovo Vantage or Lenovo Space)
+                handles power on their own. On clean Linux, nothing opens the
+                lock and GPU remains in low-power state.
+            </p>
+            <p>To check limits, run:</p>
+            <pre><code><ch>$ </ch>nvidia-smi -q -d power</code></pre>
+            <p>The output told everything:</p>
+            <pre><code><cc>...</cc>
+Current Power Limit        : 45.00 W
+Default Power Limit        : 45.00 W
+Max Power Limit            : 115.00 W
+<cc>...</cc></code></pre>
+            <p>
+                Even when I ran <code>gpu-burn</code>, power usage didn't cross
+                45 W.
+            </p>
+            <h2>Opening the lock</h2>
+            <p>
+                Running <code>nvidia-smi -pl 100</code> doesn't work on laptops,
+                so you need to enable systemd unit <code>nvidia-powerd</code>:
+            </p>
+            <pre><code><ch>$ </ch>sudo systemctl enable --now nvidia-powerd</code></pre>
+            <p>
+                This connects ACPI with GPU, but ACPI needs to be in performance
+                mode:
+            </p>
+            <pre><code><ch>$ </ch>echo performance | sudo tee /sys/firmware/acpi/platform_profile</code></pre>
+            <p>
+                Optionally, it can be pushed further (depending on values you
+                have in
+                <code>/sys/firmware/acpi/platform_profile_choices</code>)
+            </p>
+            <h2>Impact on LOQ</h2>
+            <p>
+                The caps may be different on other notebooks, but this is what
+                <code>nvidia-smi</code> showed me.
+            </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>platform_profile</th>
+                        <th>Without nvidia-powerd</th>
+                        <th>With nvidia-powerd</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>quiet</td>
+                        <td>45 W</td>
+                        <td>60 W</td>
+                    </tr>
+                    <tr>
+                        <td>balance</td>
+                        <td>45 W</td>
+                        <td>80 W</td>
+                    </tr>
+                    <tr>
+                        <td>performance</td>
+                        <td>45 W</td>
+                        <td>100 W</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>
+                Power is great, but it doesn't tell much about real performance.
+                Here are outputs of
+                <code
+                    >llama-benchmark -m Qwen3.5-9B-Q4_K_M.gguf --device
+                    CUDA0</code
+                >:
+            </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>platform_profile</th>
+                        <th>Without nvidia-powerd</th>
+                        <th>With nvidia-powerd</th>
+                        <th>Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>quiet</td>
+                        <td>pp: 1584.23<br />tg: 31.01</td>
+                        <td>pp: 1761.60<br />tg: 46.41</td>
+                        <td>pp: +11.2%<br />tg: +49.7%</td>
+                    </tr>
+                    <tr>
+                        <td>balance</td>
+                        <td>pp: 1567.13<br />tg: 30.44</td>
+                        <td>pp: 2192.92<br />tg: 54.34</td>
+                        <td>pp: +39.9%<br />tg: +78.5%</td>
+                    </tr>
+                    <tr>
+                        <td>performance</td>
+                        <td>pp: 1568.75<br />tg: 30.80</td>
+                        <td>pp: 2449.20<br />tg: 57.22</td>
+                        <td>pp: +56.1%<br />tg: +85.8%</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>
+                Note: <code>pp</code> means Prompt Processing and
+                <code>tg</code> means Token Generation. Values are in tokens per
+                second.
+            </p>
+            <small>&copy; ttomf 2026</small>
+        </main>
+    </body>
+</html>
