@@ -24,7 +24,7 @@
         </aside>
         <main>
             <h1>Setting up liveboot</h1>
-            <small>2026-11-01</small>
+            <small>2026-11-01, updated 2026-12-05</small>
             <p>
                 As another reward from
                 <a href="https://hackclub.com">Hack Club</a>, I chose the
@@ -83,7 +83,7 @@
                 Instead of carrying my laptop everywhere, I can simply plug the
                 drive into another computer and boot from it.
             </p>
-            <h2>Update 2026-11-22</h2>
+            <h2>Update 2026-11-22: openSUSE</h2>
             <p>
                 Arch Linux is great, but it doesn't have a Microsoft-signed
                 shim. I want to be able to boot it everywhere, even on computers
@@ -100,6 +100,20 @@
             <p>
                 I kept the same drive layout. Everything works as expected, but
                 I still miss familiar Arch experience.
+            </p>
+            <h2>Update 2026-12-05: Back to Arch</h2>
+            <p>
+                I stumbled upon the fact that you can easily enroll your own
+                Secure Boot key using MOK Manager, so I immediately decided to
+                switch back to Arch Linux. This time, I used
+                <code>archinstall</code> with <code>--skip-boot</code> to set up
+                a bootloader signed with my own keys.
+            </p>
+            <p>
+                I generated my own certificate, used it to sign the kernel and
+                copied the signed kernel to the <code>/boot</code> partition.
+                After enrolling the certificate using MOK Manager, I can now
+                boot my Arch Linux on any PC with Secure Boot enabled.
             </p>
             <small>&copy; ttomf 2026</small>
         </main>
